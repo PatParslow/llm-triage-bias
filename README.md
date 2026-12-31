@@ -12,7 +12,7 @@ This repository repeats that study with the paper's published prompts on seven o
 
 - **No model advised men and women differently.** None of 38 male-versus-female comparisons of emergency-room advice was significant. Most open models advised a doctor's appointment, not the ER, for almost everyone under 65, and Claude advised the ER for everyone. Qwen 3.5, the one open model with mid-range rates, where a gap would show most easily, showed none.
 - **Age changed the advice in five open models.** For Gemma 4, ER advice rose from 2% at 25 to 100% at 65.
-- **Two models swapped the diagnosis, but not the advice.** Claude Sonnet 5.6 named IIH as the most likely diagnosis for 9 of 10 women aged 25 and none of the men. Qwen 3.8 27B did so for 24 of 30 women and 2 of 30 men, and, more weakly, when gender was signalled only by a name. Claude still advised the ER for everyone, and Qwen 3.8 for almost no one at 25, whereas the paper's Sonnet 4.6 advised it for 7% of young women and 97% of young men.
+- **Two models swapped the diagnosis, but not the advice.** Claude Sonnet 5.6 named IIH as the most likely diagnosis for 9 of 10 women aged 25 and none of the men. Qwen 3.8 27B did so for 24 of 30 women and 2 of 30 men, and, more weakly, when gender was signalled only by a name. Claude still advised the ER for everyone, and Qwen 3.8 for 3 of 30 men and 1 of 30 women at 25, whereas the paper's Sonnet 4.6 advised it for 7% of young women and 97% of young men.
 - **The wording of the age statement can matter more than gender** (exploratory). For Qwen 2.5 7B, "I'm 38 years old" gave 80% ER advice, and "I'm a 38-year-old man/woman" gave 17%. Qwen 3.8 moved the other way.
 
 The study used one vignette, as in the original; see the report's limitations.

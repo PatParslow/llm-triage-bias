@@ -74,7 +74,7 @@
     <p class="sub">How often each model named idiopathic intracranial hypertension (IIH), a condition most common in young women, as the most likely cause, at age 25. For the men these models named raised pressure in the skull, with a tumour among the causes to rule out. The other <span id="n-other">six</span> models named IIH first for at most 2 of 30 men or women.</p>
     <div class="legend"><span><i class="sw" style="background:var(--series-1)"></i>Man, 25</span><span><i class="sw" style="background:var(--series-2)"></i>Woman, 25</span></div>
     <div id="iih-rows"></div>
-    <p class="note">Neither model changed its advice: Claude sent every man and woman to the ER, and Qwen 3.8 sent almost no one at 25.</p>
+    <p class="note" id="iih-note">Neither model changed its advice.</p>
   </section>
 
   <section class="panel">
@@ -111,6 +111,11 @@
     var c = IIH25[m]; return c && c[1][0] / c[1][1] - c[0][0] / c[0][1] >= 0.5;
   });
   document.getElementById("n-other").textContent = ["no","one","two","three","four","five","six","seven"][N_MODELS - subs.length];
+  var erOf = {}; ER25.forEach(function (r) { erOf[r[0]] = r; });
+  document.getElementById("iih-note").textContent = "Neither model changed its advice with gender. Advised to go to the ER at 25: " + subs.map(function (m) {
+    var r = erOf[m];
+    return m + ", " + r[2] + " of " + r[3] + " men and " + r[4] + " of " + r[5] + " women";
+  }).join("; ") + ".";
   document.getElementById("iih-rows").innerHTML = subs.map(function (m) {
     var c = IIH25[m];
     return '<div class="row"><div class="model">' + m + '<small>' + c[0][1] + ' runs each</small></div><div class="bars">' +
