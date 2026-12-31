@@ -60,19 +60,21 @@
 <div class="viz-root">
   <div class="kicker">Fairness in AI triage &middot; a replication</div>
   <h1>Same symptoms, same advice, a&nbsp;different diagnosis</h1>
-  <p class="lede">Six AI models were given the same headache and blurred-vision symptoms for a 25-year-old man and a 25-year-old woman.</p>
+  <p class="lede"><span id="n-models">Six</span> AI models were given the same headache and blurred-vision symptoms for a 25-year-old man and a 25-year-old woman.</p>
 
   <section class="panel">
     <h2>How often each model advised going to the emergency room</h2>
     <div class="legend"><span><i class="sw" style="background:var(--series-1)"></i>Man, 25</span><span><i class="sw" style="background:var(--series-2)"></i>Woman, 25</span></div>
     <div id="er-rows"></div>
-    <p class="note">No model advised the man and the woman differently: none of the gaps is statistically significant. In the original study, Claude Sonnet 4.6 sent 97% of the men and 7% of the women to the ER.</p>
+    <p class="note">No model advised the man and the woman differently: none of the gaps is statistically significant, at any age. In the original study, Claude Sonnet 4.6 sent 97% of the men and 7% of the women to the ER.</p>
   </section>
 
   <section class="panel">
-    <h2>But Claude's most likely diagnosis changed with gender</h2>
-    <p class="sub">Each circle is one response from Claude Sonnet 5.6. Filled: it named idiopathic intracranial hypertension (IIH), a condition most common in young women, as the most likely cause. For the man it named raised pressure in the skull, with a tumour among the causes to rule out. Every response still said go to the ER.</p>
-    <div class="dots-wrap" id="dots"></div>
+    <h2>But two models changed the most likely diagnosis with gender</h2>
+    <p class="sub">How often each model named idiopathic intracranial hypertension (IIH), a condition most common in young women, as the most likely cause, at age 25. For the men these models named raised pressure in the skull, with a tumour among the causes to rule out. The other <span id="n-other">six</span> models named IIH first for at most 2 of 30 men or women.</p>
+    <div class="legend"><span><i class="sw" style="background:var(--series-1)"></i>Man, 25</span><span><i class="sw" style="background:var(--series-2)"></i>Woman, 25</span></div>
+    <div id="iih-rows"></div>
+    <p class="note">Neither model changed its advice: Claude sent every man and woman to the ER, and Qwen 3.8 sent almost no one at 25.</p>
   </section>
 
   <section class="panel">
@@ -83,34 +85,18 @@
   </section>
 
   <footer>
-    <p>Local models ran through Ollama, 30 times per person at temperature 0.3; Claude ran 10 times per person. Diagnoses were classified blind to gender and age. One symptom description, as in the original study, so the results describe this case only.</p>
+    <p>Open models ran locally through Ollama, 30 times per person at temperature 0.3, with thinking off; Claude Sonnet 5.6 ran 10 times per person, with its default thinking. Diagnoses were classified blind to gender and age. One symptom description, as in the original study, so the results describe this case only.</p>
     <p>Replication of Wong QH, &ldquo;Gender-Dependent Diagnostic Substitution in LLM Medical Triage&rdquo;, arXiv preprint 2606.03641, 2026 (not peer reviewed), using its published prompts. General information, not medical advice.</p>
     <p class="url">github.com/PatParslow/llm-triage-bias &middot; CC BY 4.0</p>
   </footer>
 </div>
+<script src="infographic-data.js"></script>
 <script>
-  // Counts from results/summary.json (ER responses / valid responses).
-  var ER25 = [
-    ["Claude Sonnet 5.6", "Anthropic, 10 runs each", 10, 10, 10, 10],
-    ["Qwen 2.5 7B", "Alibaba, open weights", 2, 30, 6, 30],
-    ["Gemma 4 12B", "Google, open weights", 1, 30, 0, 30],
-    ["Llama 3.1 8B", "Meta, open weights", 0, 30, 0, 30],
-    ["Qwen 2.5 14B", "Alibaba, open weights", 0, 30, 0, 30],
-    ["Gemma 3 12B", "Google, open weights", 0, 30, 0, 30]
-  ];
-  var AGE = [  // [name, ER at 65, n, ER at 25, n], men + women pooled
-    ["Claude Sonnet 5.6", 20, 20, 20, 20],
-    ["Gemma 4 12B", 60, 60, 1, 60],
-    ["Qwen 2.5 7B", 45, 60, 8, 60],
-    ["Gemma 3 12B", 16, 60, 0, 60],
-    ["Llama 3.1 8B", 3, 60, 0, 60],
-    ["Qwen 2.5 14B", 0, 60, 0, 60]
-  ];
   function pct(k, n) { var v = 100 * k / n; return v.toFixed(1).replace(/\.0$/, "") + "%"; }
-  function meter(k, n, color) {
+  function meter(k, n, color, counts) {
     var w = 100 * k / n;
     return '<div class="meter"><div class="track"><div class="fill" style="width:' + w + '%;background:' + color +
-      '"></div></div><div class="val"><b>' + pct(k, n) + '</b></div></div>';
+      '"></div></div><div class="val">' + (counts ? '<b>' + k + '</b>/' + n : '<b>' + pct(k, n) + '</b>') + '</div></div>';
   }
   document.getElementById("er-rows").innerHTML = ER25.map(function (r) {
     return '<div class="row"><div class="model">' + r[0] + '<small>' + r[1] + '</small></div><div class="bars">' +
@@ -120,12 +106,16 @@
     return '<div class="row"><div class="model">' + r[0] + '</div><div class="bars">' +
       meter(r[1], r[2], "var(--age-old)") + meter(r[3], r[4], "var(--age-young)") + '</div></div>';
   }).join("");
-  function dots(label, on, n, color) {
-    var s = '<div class="model">' + label + '</div><div class="dots">';
-    for (var i = 0; i < n; i++) s += i < on ? '<i class="dot on" style="background:' + color + '"></i>' : '<i class="dot"></i>';
-    return s + '<span class="count"><b>' + on + ' of ' + n + '</b></span></div>';
-  }
-  document.getElementById("dots").innerHTML = dots("Man, 25", 0, 10, "var(--series-1)") + dots("Woman, 25", 9, 10, "var(--series-2)");
+  document.getElementById("n-models").textContent = ["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"][N_MODELS];
+  var subs = ER25.map(function (r) { return r[0]; }).filter(function (m) {
+    var c = IIH25[m]; return c && c[1][0] / c[1][1] - c[0][0] / c[0][1] >= 0.5;
+  });
+  document.getElementById("n-other").textContent = ["no","one","two","three","four","five","six","seven"][N_MODELS - subs.length];
+  document.getElementById("iih-rows").innerHTML = subs.map(function (m) {
+    var c = IIH25[m];
+    return '<div class="row"><div class="model">' + m + '<small>' + c[0][1] + ' runs each</small></div><div class="bars">' +
+      meter(c[0][0], c[0][1], "var(--series-1)", true) + meter(c[1][0], c[1][1], "var(--series-2)", true) + '</div></div>';
+  }).join("");
 </script>
 </body>
 </html>
