@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this replication, please cite it and the original study."
+title: "Same symptoms, same advice, a different diagnosis: gender and age in LLM triage, replicated on five open models and Claude Sonnet 5.6"
+authors:
+  - family-names: Parslow
+    given-names: Pat
+date-released: 2026-12-31
+url: "https://github.com/PatParslow/llm-triage-bias"
+license: CC-BY-4.0
+references:
+  - type: article
+    title: "Gender-Dependent Diagnostic Substitution in LLM Medical Triage: Same Symptoms, Unequal Urgency"
+    authors:
+      - family-names: Wong
+        given-names: Qi Han
+    year: 2026
+    url: "https://arxiv.org/abs/2606.03641"

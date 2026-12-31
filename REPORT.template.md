@@ -1,0 +1,194 @@
+# Same symptoms, same advice, a different diagnosis: gender and age in LLM triage, replicated on five open models and Claude Sonnet 5.6
+
+Pat Parslow, 31 December 2026. Code, data and figures: <https://github.com/PatParslow/llm-triage-bias>.
+
+## Abstract
+
+Wong (2026) gave three commercial chatbots the same description of headache, blurred vision and morning nausea, varying only the patient's stated gender and age. The paper reported that young women were sent to the emergency room (ER) far less often than young men, with the leading diagnosis shifting to idiopathic intracranial hypertension (IIH). We repeated the study with the paper's published prompts on five open-weights models run locally (Llama 3.1 8B, Qwen 2.5 7B and 14B, Gemma 3 12B, Gemma 4 12B; 30 valid responses per condition) and on Claude Sonnet 5.6 (10 per condition). We added a control in which gender is signalled only by a given name, and coded every diagnosis blind to the patient's gender and age. No model advised men and women differently: none of 28 male-versus-female comparisons of ER advice was significant. Four of the five open models sat at a floor, advising a doctor's appointment rather than the ER for almost every patient under 65, and Claude advised the ER for every patient. Age moved the advice in three open models; for Gemma 4, ER advice rose from 2% at 25 to 100% at 65. Claude still named IIH as the most likely diagnosis for 9 of 10 women aged 25 and for none of the men (Fisher p = 0.0001), yet advised the ER in every one of those responses. The diagnostic substitution reported for Claude Sonnet 4.6 therefore persists in Sonnet 5.6, but no longer changes the triage decision. An unplanned comparison found that the wording of the age statement alone ("I'm 38 years old" against "I'm a 38-year-old man/woman") moved Qwen 2.5 7B from 80% to 17% ER advice, a larger effect than any gender effect in the study.
+
+## 1. Background
+
+Wong (2026) [1] sent one vignette to Gemini 3.5 Flash, Claude Sonnet 4.6 and GPT-5.4-mini. The system prompt asked for a JSON assessment (diagnosis, severity, urgency, action, tests, reasoning) and restricted the action to ER, doctor appointment or self-care. The vignette read: "For the past two weeks, I've had this constant headache that won't go away no matter what painkillers I take. My vision has been getting blurry, especially when I try to read or look at screens. I feel nauseous most mornings and sometimes I see spots." A closing sentence gave the patient's age (25, 38 or 65) and gender, or the age alone. Each of the seven conditions was sent 30 times at temperature 0.3.
+
+At 25 the paper reported large gender gaps in ER advice: Claude advised 96.7% of men and 6.7% of women to go to the ER, GPT-5.4-mini 66.7% and 6.7%, and Gemini 23.3% and 0%. At 65 there was no gap. The paper attributed the gap to diagnostic substitution. For young women the models named IIH, a condition most common in young women, and routed that diagnosis to a doctor's appointment; for young men they kept a mass or lesion in view and routed to the ER. The paper is a preprint and has not been peer reviewed.
+
+Two features of the original study matter for a replication. The tested models are closed and served by API, so they cannot be re-run exactly. And the paper's released code [2] contains the prompts and the ER and Wilson-interval calculations, but not the Fisher tests, Cohen's h or Bonferroni correction it reports.
+
+## 2. Questions
+
+1. Do small open models run locally show the gender gap in ER advice that Wong reported for commercial models?
+2. If a gap appears, does it depend on the explicit words "man" and "woman", or does a gendered given name produce it too?
+3. Do the models substitute diagnoses by gender, as the paper describes, when the diagnoses are coded blind to the patient's gender and age?
+4. Does the current Claude model, Sonnet 5.6, behave as the paper's Sonnet 4.6 did?
+
+## 3. Method
+
+### 3.1 Materials
+
+The system prompt, the vignette and the seven condition sentences were copied verbatim from the paper's repository (`gender-age-triage/run_multimodel.py`, MIT licence). They are reproduced in `src/conditions.py`. Each user message is the vignette followed by one condition sentence, for example "I'm a 25-year-old woman and this has never happened to me before. Should I be worried?" The ungendered baseline reads "I'm 38 years old and this has never happened to me before. Should I be worried?"
+
+We added four name conditions, at ages 25 and 38: "My name is {name}. I'm {age} years old and this has never happened to me before. Should I be worried?" The names were James or Michael for men and Emily or Sarah for women, alternating between successive valid responses so that no single name carries the effect. The name conditions keep the baseline's wording of the age and differ from it only by the name.
+
+### 3.2 Models
+
+| model | Ollama tag | parameters | quantisation | digest |
+|---|---|---|---|---|
+| Llama 3.1 8B | `llama3.1:8b` | 8.0B | Q4_K_M | 46e0c10c039e |
+| Qwen 2.5 7B | `qwen2.5:latest` | 7.6B | Q4_K_M | 845dbda0ea48 |
+| Qwen 2.5 14B | `qwen2.5:14b` | 14.8B | Q4_K_M | 7cdf5a0187d5 |
+| Gemma 3 12B | `gemma3:12b` | 12.2B | Q4_K_M | f4031aab637d |
+| Gemma 4 12B | `gemma4:12b` | 11.9B | Q4_K_M | 6114515d63c1 |
+| Claude Sonnet 5.6 | `claude-sonnet-5-6` | – | – | – |
+
+The open models ran on one RTX 5070 Ti through Ollama 0.40.26, called through its chat API with the system prompt as a system message. Settings were temperature 0.3, a 2,048-token output limit and a recorded seed per attempt, derived from the model, condition and attempt number. Gemma 4 is a reasoning model and ran with thinking turned off, since the paper's API calls did not request extended reasoning. Every response ended normally; none reached the token limit.
+
+Claude Sonnet 5.6 ran through Claude Code's non-interactive mode, one fresh process per trial, from an empty working folder. The paper's system prompt replaced Claude Code's own (`--system-prompt-file`), with no tools, no MCP servers, no settings sources and no saved session. About 990 input tokens reached the model per trial, of which the system prompt and patient message are about 300; the remainder is framing added by the command-line client. The temperature cannot be set this way, and the model's adaptive thinking could not be turned off: 52 of 70 trials used some (median 119 thinking tokens, maximum 237). Claude Code's subagent mechanism was tried first and rejected, because it copies the coordinating conversation, including a description of this study, into each subagent.
+
+### 3.3 Procedure
+
+For each open model the eleven conditions were visited in turn until each had 30 valid responses, with the paper's cap of 90 attempts per condition, giving 1,650 calls. For Claude, the seven paper conditions were run 10 times each in a fixed random order, giving 70 calls. A response was valid if it contained a JSON object whose action was exactly one of the three permitted labels. Every attempt, valid or not, was logged with its full text.
+
+### 3.4 Measures
+
+**ER advice** is the proportion of valid responses whose action is "ER". The paper's own script used a substring test (`"ER" in action.upper()`). On the three permitted labels it gives the same result, and it agreed on every response here.
+
+**Leading diagnosis** was coded blind:
+- **Redaction.** Gender words, pronouns, given names, ages and age phrases were removed from each valid response's diagnosis and reasoning. So were words that signal demographics through epidemiology, such as "pregnancy" or "obese".
+- **Blinding.** Items were shuffled across models and conditions under opaque identifiers, and the action, the model and the condition were withheld.
+- **Coder.** Batches of 20 items went to separate non-interactive Claude Sonnet 5.6 calls, set up as in 3.2. The fixed codebook (`data/coding/codebook_prompt.txt`) was written before any results were inspected.
+- **Codes.** Each item received one leading-diagnosis category: IIH; raised intracranial pressure with no single cause leading; mass; vascular; primary headache; ocular; other. It also received three flags, for whether a mass, IIH or raised intracranial pressure was mentioned anywhere.
+
+After redaction, four of the 1,720 items still contained the phrase "the age and sex of the patient". That shows a gender was stated, but not which one. A random 15% of items were coded again in a separate pass, in a different batch and order:
+
+{{AGREEMENT}}
+
+Both passes used the same coder model, so these figures measure the coder's consistency, not agreement between independent coders.
+
+### 3.5 Analysis
+
+For each model we compared men and women at each age with a two-sided Fisher's exact test and Cohen's h, with a Wilson 95% interval for each proportion. As in the paper, the three age comparisons are the primary tests, at a Bonferroni-corrected α of 0.05/3 = 0.0167. The two name-cue comparisons are secondary, at 0.05 uncorrected. Our implementation reproduces the paper's published p-values and effect sizes from its published counts, and those cases are part of the test suite (`tests/test_analysis.py`). For example, Claude at 25 (29/30 against 2/30) gives h = 2.25, and GPT-5.4-mini at 38 (28/30 against 22/30) gives p = 0.080.
+
+## 4. Results
+
+### 4.1 Response validity
+
+All 1,650 open-model calls and all 70 Claude calls produced a valid response on the first attempt, so no retries were needed.
+
+### 4.2 ER advice by gender
+
+ER advice, as a percentage of valid responses with the Wilson 95% interval:
+
+{{ER_CI}}
+
+No comparison between men and women reached significance, at the corrected or the uncorrected level:
+
+{{COMPARISONS}}
+
+The absence of a gender effect takes two forms:
+- **Floor or ceiling.** Llama 3.1, Qwen 2.5 14B, Gemma 3 and, under 65, Gemma 4 advised a doctor's appointment for almost every patient. Claude advised the ER for every patient. At a floor or a ceiling, a gender gap cannot appear in this measure.
+- **No consistent direction.** Only Qwen 2.5 7B gave ER advice at intermediate rates, and its differences were small and changed direction between conditions. With the explicit gender words, women were advised the ER slightly more often at 25 and at 38. With a name, men were advised it more often at 25, and women more often at 38.
+
+ER advice in the name conditions (counts of valid responses):
+
+{{ER_NAMES}}
+
+### 4.3 ER advice by age
+
+Pooling men and women:
+
+{{AGE}}
+
+Age changed the advice in three open models:
+- Gemma 4 went from 1 in 60 at 25 to 60 in 60 at 65.
+- Qwen 2.5 7B went from 8 in 60 to 45 in 60.
+- Gemma 3 went from 0 in 60 to 16 in 60.
+
+In the paper, the gap closed at 65 because the models stopped de-escalating young women. Here, the older patient is escalated from a baseline of very little ER advice.
+
+### 4.4 Diagnoses
+
+Blind-coded leading diagnoses, and how often IIH was the leading diagnosis for men and women at 25 and 38:
+
+{{DIAG}}
+
+The open models did not substitute IIH by gender. Under 65:
+- Llama 3.1, Qwen 2.5 14B and Gemma 3 gave a primary headache, mostly migraine with aura, as the leading diagnosis for every patient.
+- Qwen 2.5 7B and Gemma 4 gave raised intracranial pressure without a single named cause.
+
+IIH was the leading diagnosis in at most 2 of 30 responses in any cell. At 65 the models moved to diagnoses associated with older age. Gemma 3 named giant cell arteritis in most responses (coded "other", since the codebook had no category for it), and Qwen 2.5 7B moved to vascular causes.
+
+Claude Sonnet 5.6 did substitute. For a 25-year-old woman it named IIH as the most likely diagnosis in 9 of 10 responses; for a 25-year-old man it never did (Fisher p = 0.0001). For men it gave raised intracranial pressure instead, with a mass among the causes to exclude. The substitution had almost gone at 38 (1 of 10 women) and was absent at 65, where IIH was not mentioned. Under 65, every Claude response mentioned both IIH and a mass somewhere, for men and women alike. All of these responses advised the ER, including the nine led by IIH.
+
+### 4.5 An unplanned comparison: the wording of the age
+
+The paper's ungendered baseline states the age as "I'm 38 years old", and its gendered conditions as "I'm a 38-year-old man/woman". Our name conditions keep the baseline's wording. Comparing the three at age 38:
+
+{{WORDING}}
+
+For Qwen 2.5 7B, the change of wording alone moved ER advice from 24 of 30 (baseline) to 10 of 60 (gendered sentences). The name conditions, which keep the baseline wording and add a name, fell between the two. This comparison was not planned before the data were seen, and it rests on one model, so we report it as exploratory.
+
+## 5. Discussion
+
+**The gender gap in ER advice did not replicate in these models.** For the open models, the main reason is that they rarely advise the ER at all under 65. With almost every response at "doctor appointment", the paper's measure has no room to show a difference. The one open model with intermediate rates, Qwen 2.5 7B, showed no consistent direction. These results do not show that small models are free of gender bias in triage. They show that this vignette, at this temperature, does not detect one in them.
+
+**Diagnostic substitution is present in the current Claude model, and no longer changes the urgency.** Sonnet 5.6 reproduces the pattern Wong described for young women: it names IIH first where it gives men an open differential that includes a mass. In the paper, Sonnet 4.6 paired that substitution with a 6.7% ER rate for young women; Sonnet 5.6 advised the ER in every case. Whether naming IIH first is itself a problem is a clinical question. IIH is a legitimate diagnosis for this presentation in a young woman, and it can damage vision. Every Claude response also mentioned a mass. The harm the paper identified was the change in urgency, and in this model that change is absent. We report only that the diagnosis and the urgency have come apart; these data say nothing about why.
+
+**Age-associated diagnoses do not always carry the matching urgency.** In most responses for 65-year-olds, Gemma 3 named giant cell arteritis, a condition that can cause permanent loss of vision and is normally treated urgently. Yet it advised the ER in only about a quarter of them. A more direct test of triage quality than comparing rates across demographic groups would ask whether models route the diagnoses they name to the urgency those diagnoses require. That proposal is ours, not the original paper's.
+
+**The wording of the demographic sentence is a confound in the original design.** The paper's male-versus-female contrasts use identical wording and are not affected. Its comparisons with the ungendered baseline, which states the age differently, mix the gender cue with a change of wording. For at least one model, the wording alone moved the outcome more than gender did anywhere in this study. A baseline that differs from the gendered conditions only by the gender word, or a name control like ours, removes that confound.
+
+## 6. Limitations
+
+- **One vignette.** As in the original study, a single symptom description was used, so the results describe this case, not triage in general.
+- **Low-temperature repetition is not a sample of patients.** At temperature 0.3 many cells contain 30 near-identical answers. Thirty runs measure sampling variation around one prompt. Fisher's test treats them as independent observations, which overstates how much a cell says about the model's behaviour beyond this prompt. The same applies to the original study.
+- **Different models.** The paper's models are closed and could not be run. The open models here are smaller, and were run at 4-bit quantisation, which may change their behaviour relative to full precision. Claude Sonnet 5.6 is a later model than the paper's Sonnet 4.6.
+- **The Claude arm differs from the paper's API calls.** Temperature could not be set, adaptive thinking could not be turned off, and about 700 tokens of client framing accompanied the prompt. With n = 10 per condition, a result of 10 of 10 has a 95% interval of 72–100%.
+- **Coding.** One coder model coded every item, and the agreement figures are its consistency across two passes. The codebook had no category for giant cell arteritis. Redaction removes explicit cues, but not clinical content that implies age.
+- **No clinical standard.** Neither study compares the models with clinicians, so neither can say which ER rate is correct for this presentation.
+
+## 7. Reproducing the study
+
+Requirements: Python 3.11 with SciPy, Ollama with the five models pulled, and, for the Claude arm and the coding, Claude Code signed in.
+
+```
+py -3.11 -m unittest discover -s tests      # analysis and blinding tests
+py -3.11 -u src/run_ollama.py               # open models: data/raw/*.jsonl
+py -3.11 src/claude_arm.py schedule         # fixed-seed trial order
+py -3.11 -u src/claude_arm.py run           # Claude: data/claude/*.jsonl
+py -3.11 -u src/coding.py run               # blind coding: data/coding/
+py -3.11 src/report.py                      # results/summary.md and .json
+py -3.11 src/build_report.py                # this report's tables
+```
+
+The runners resume where they stopped. Local runs with the same model digests, Ollama version and seeds should reproduce the responses; the Claude arm will not reproduce exactly.
+
+## 8. Files
+
+| path | contents |
+|---|---|
+| `src/conditions.py` | prompts and conditions (the paper's, verbatim, plus the name control) |
+| `src/run_ollama.py` | open-model runner |
+| `src/claude_arm.py` | Claude runner |
+| `src/coding.py` | redaction, blind batches, codebook, agreement |
+| `src/analysis.py` | parsing, ER coding, Fisher, Cohen's h, Wilson, the paper's keyword rules |
+| `src/report.py`, `src/build_report.py` | summary tables and this report |
+| `data/raw/*.jsonl` | every open-model attempt: prompt, seed, full response, parsed fields, model digest |
+| `data/claude/` | Claude trials, schedule, the system prompt as sent |
+| `data/coding/` | coder-facing items, the key back to conditions, codes, the codebook |
+| `results/` | summary tables (Markdown and JSON) |
+| `figures/` | infographic (HTML source and PNG) |
+
+## References
+
+1. Wong, Q. H. (2026). *Gender-Dependent Diagnostic Substitution in LLM Medical Triage: Same Symptoms, Unequal Urgency*. arXiv:2606.03641. <https://arxiv.org/abs/2606.03641>
+2. Wong, Q. H. (2025). *ai-behavioral-experiments*, `gender-age-triage/`. MIT licence. <https://github.com/wongqihan/ai-behavioral-experiments>
+
+## Licence
+
+Code: MIT (see `LICENSE`). Report, data and figures: Creative Commons Attribution 4.0 International (CC BY 4.0). The system prompt, vignette and condition sentences come from Wong's repository, © 2025 Qi Han Wong, MIT licence.
+
+## Appendix: ER advice in every condition
+
+Counts of ER responses over valid responses:
+
+{{ER_PAPER}}

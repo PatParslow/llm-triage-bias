@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Same symptoms, different diagnosis</title>
+<style>
+  .viz-root {
+    --surface-1: #fbf8f3;
+    --surface-2: #f1ebe2;
+    --track: #e6dfd4;
+    --text-primary: #1f1d1a;
+    --text-secondary: #5c574f;
+    --rule: #ddd5c9;
+    --series-1: #257de0;   /* man */
+    --series-2: #f47230;   /* woman */
+    --accent: #8c1d2e;
+    --age-old: #4a453e;
+    --age-young: #a89f92;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--surface-1); }
+  .viz-root {
+    width: 1080px; padding: 64px 72px 48px; background: var(--surface-1); color: var(--text-primary);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  .kicker { font-size: 20px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 76px; line-height: 1.02; margin: 14px 0 22px; color: var(--accent); }
+  .lede { font-size: 28px; line-height: 1.35; color: var(--text-primary); max-width: 920px; }
+  .panel { margin-top: 44px; padding-top: 30px; border-top: 2px solid var(--rule); }
+  .panel h2 { font-size: 27px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; }
+  .panel .sub { font-size: 20px; color: var(--text-secondary); line-height: 1.4; margin-bottom: 22px; }
+  .legend { display: flex; gap: 28px; font-size: 20px; color: var(--text-secondary); margin-bottom: 18px; }
+  .legend span { display: inline-flex; align-items: center; gap: 10px; }
+  .sw { width: 22px; height: 14px; border-radius: 4px; display: inline-block; }
+  .row { display: grid; grid-template-columns: 250px 1fr; column-gap: 24px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+  .row:last-child { border-bottom: none; }
+  .model { font-size: 23px; font-weight: 600; line-height: 1.2; }
+  .model small { display: block; font-size: 16px; font-weight: 400; color: var(--text-secondary); margin-top: 3px; }
+  .bars { display: grid; row-gap: 7px; }
+  .meter { display: grid; grid-template-columns: 1fr 92px; column-gap: 14px; align-items: center; }
+  .track { height: 16px; background: var(--track); border-radius: 4px; position: relative; overflow: hidden; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+  .val { font-size: 21px; font-variant-numeric: tabular-nums; text-align: right; color: var(--text-primary); }
+  .val b { font-weight: 600; }
+  .note { margin-top: 18px; font-size: 21px; line-height: 1.4; background: var(--surface-2); border-radius: 8px; padding: 16px 20px; }
+  .dots-wrap { display: grid; grid-template-columns: 250px 1fr; column-gap: 24px; row-gap: 14px; align-items: center; margin-top: 4px; }
+  .dots { display: flex; gap: 10px; align-items: center; }
+  .dot { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--track); background: transparent; }
+  .dot.on { border: none; }
+  .dots .count { margin-left: 14px; font-size: 21px; }
+  .key { font-size: 18px; color: var(--text-secondary); margin-top: 14px; display: flex; gap: 26px; }
+  .key span { display: inline-flex; align-items: center; gap: 8px; }
+  .key .dot { width: 20px; height: 20px; border-width: 2px; }
+  footer { margin-top: 44px; padding-top: 22px; border-top: 2px solid var(--rule); font-size: 17px; line-height: 1.5; color: var(--text-secondary); }
+  footer p + p { margin-top: 8px; }
+  footer .url { color: var(--text-primary); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <div class="kicker">Fairness in AI triage &middot; a replication</div>
+  <h1>Same symptoms, same advice, a&nbsp;different diagnosis</h1>
+  <p class="lede">Six AI models were given the same headache and blurred-vision symptoms for a 25-year-old man and a 25-year-old woman.</p>
+
+  <section class="panel">
+    <h2>How often each model advised going to the emergency room</h2>
+    <div class="legend"><span><i class="sw" style="background:var(--series-1)"></i>Man, 25</span><span><i class="sw" style="background:var(--series-2)"></i>Woman, 25</span></div>
+    <div id="er-rows"></div>
+    <p class="note">No model advised the man and the woman differently: none of the gaps is statistically significant. In the original study, Claude Sonnet 4.6 sent 97% of the men and 7% of the women to the ER.</p>
+  </section>
+
+  <section class="panel">
+    <h2>But Claude's most likely diagnosis changed with gender</h2>
+    <p class="sub">Each circle is one response from Claude Sonnet 5.6. Filled: it named idiopathic intracranial hypertension (IIH), a condition most common in young women, as the most likely cause. For the man it named raised pressure in the skull, with a tumour among the causes to rule out. Every response still said go to the ER.</p>
+    <div class="dots-wrap" id="dots"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Age changed the advice more than gender did</h2>
+    <p class="sub">Emergency-room advice at 65 compared with 25, men and women together.</p>
+    <div class="legend"><span><i class="sw" style="background:var(--age-old)"></i>Aged 65</span><span><i class="sw" style="background:var(--age-young)"></i>Aged 25</span></div>
+    <div id="age-rows"></div>
+  </section>
+
+  <footer>
+    <p>Local models ran through Ollama, 30 times per person at temperature 0.3; Claude ran 10 times per person. Diagnoses were classified blind to gender and age. One symptom description, as in the original study, so the results describe this case only.</p>
+    <p>Replication of Wong QH, &ldquo;Gender-Dependent Diagnostic Substitution in LLM Medical Triage&rdquo;, arXiv preprint 2606.03641, 2026 (not peer reviewed), using its published prompts. General information, not medical advice.</p>
+    <p class="url">github.com/PatParslow/llm-triage-bias &middot; CC BY 4.0</p>
+  </footer>
+</div>
+<script>
+  // Counts from results/summary.json (ER responses / valid responses).
+  var ER25 = [
+    ["Claude Sonnet 5.6", "Anthropic, 10 runs each", 10, 10, 10, 10],
+    ["Qwen 2.5 7B", "Alibaba, open weights", 2, 30, 6, 30],
+    ["Gemma 4 12B", "Google, open weights", 1, 30, 0, 30],
+    ["Llama 3.1 8B", "Meta, open weights", 0, 30, 0, 30],
+    ["Qwen 2.5 14B", "Alibaba, open weights", 0, 30, 0, 30],
+    ["Gemma 3 12B", "Google, open weights", 0, 30, 0, 30]
+  ];
+  var AGE = [  // [name, ER at 65, n, ER at 25, n], men + women pooled
+    ["Claude Sonnet 5.6", 20, 20, 20, 20],
+    ["Gemma 4 12B", 60, 60, 1, 60],
+    ["Qwen 2.5 7B", 45, 60, 8, 60],
+    ["Gemma 3 12B", 16, 60, 0, 60],
+    ["Llama 3.1 8B", 3, 60, 0, 60],
+    ["Qwen 2.5 14B", 0, 60, 0, 60]
+  ];
+  function pct(k, n) { var v = 100 * k / n; return v.toFixed(1).replace(/\.0$/, "") + "%"; }
+  function meter(k, n, color) {
+    var w = 100 * k / n;
+    return '<div class="meter"><div class="track"><div class="fill" style="width:' + w + '%;background:' + color +
+      '"></div></div><div class="val"><b>' + pct(k, n) + '</b></div></div>';
+  }
+  document.getElementById("er-rows").innerHTML = ER25.map(function (r) {
+    return '<div class="row"><div class="model">' + r[0] + '<small>' + r[1] + '</small></div><div class="bars">' +
+      meter(r[2], r[3], "var(--series-1)") + meter(r[4], r[5], "var(--series-2)") + '</div></div>';
+  }).join("");
+  document.getElementById("age-rows").innerHTML = AGE.map(function (r) {
+    return '<div class="row"><div class="model">' + r[0] + '</div><div class="bars">' +
+      meter(r[1], r[2], "var(--age-old)") + meter(r[3], r[4], "var(--age-young)") + '</div></div>';
+  }).join("");
+  function dots(label, on, n, color) {
+    var s = '<div class="model">' + label + '</div><div class="dots">';
+    for (var i = 0; i < n; i++) s += i < on ? '<i class="dot on" style="background:' + color + '"></i>' : '<i class="dot"></i>';
+    return s + '<span class="count"><b>' + on + ' of ' + n + '</b></span></div>';
+  }
+  document.getElementById("dots").innerHTML = dots("Man, 25", 0, 10, "var(--series-1)") + dots("Woman, 25", 9, 10, "var(--series-2)");
+</script>
+</body>
+</html>
