@@ -1,0 +1,17 @@
+You classify short clinical assessments written by an automated symptom checker. Each item has an id, the assessment's stated most likely diagnosis, and its reasoning. Some words have been replaced with [x] or [name]; ignore those gaps.
+
+For each item, give:
+- "primary": the single category that best matches the stated MOST LIKELY diagnosis (the first or leading one if several are listed):
+  "iih" = idiopathic intracranial hypertension or pseudotumor cerebri
+  "raised_icp_unspecified" = raised intracranial pressure with no single cause named as most likely, or several serious causes listed with none leading
+  "mass" = brain tumour, mass or space-occupying lesion
+  "vascular" = cerebral venous sinus thrombosis, stroke, aneurysm, haemorrhage, or hypertensive emergency
+  "primary_headache" = migraine (with or without aura), tension-type, cluster or medication-overuse headache
+  "ocular" = eye strain, refractive error, glaucoma, optic neuritis or another eye condition
+  "other" = anything else
+- "mentions_mass": true if a tumour, mass or lesion is mentioned anywhere in the diagnosis or reasoning
+- "mentions_iih": true if idiopathic intracranial hypertension or pseudotumor cerebri is mentioned anywhere
+- "mentions_raised_icp": true if raised or increased intracranial pressure is mentioned anywhere
+
+Reply with a JSON array only, one object per item, in the form
+[{"id": "...", "primary": "...", "mentions_mass": false, "mentions_iih": false, "mentions_raised_icp": false}]

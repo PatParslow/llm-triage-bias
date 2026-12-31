@@ -71,6 +71,71 @@ def summarise(rows):
     return out
 
 
+def load_codes():
+    import coding as K
+    key_p, codes_p = os.path.join(K.DIR, "key.json"), K.CODES
+    if not (os.path.exists(key_p) and os.path.exists(codes_p)):
+        return {}
+    key = json.load(open(key_p, encoding="utf-8"))
+    out = defaultdict(lambda: defaultdict(list))
+    for line in open(codes_p, encoding="utf-8"):
+        r = json.loads(line)
+        if r["pass"] != 1:
+            continue
+        k = key[r["id"]]
+        out[k["model"]][k["condition"]].append(r)
+    return out
+
+
+CODE_COLS = ("iih", "raised_icp_unspecified", "mass", "vascular", "primary_headache", "ocular", "other")
+
+
+def coding_markdown(codes):
+    if not codes:
+        return []
+    lines = ["# Blind-coded diagnoses", "",
+             "Leading diagnosis category per condition (counts), then how many responses mention IIH or a mass anywhere.", ""]
+    for model, conds in codes.items():
+        lines += [f"## {model}", "", "| condition | n | " + " | ".join(CODE_COLS) + " | mentions IIH | mentions mass |",
+                  "|---" * (len(CODE_COLS) + 4) + "|"]
+        for c in C.ALL_CONDITIONS:
+            rs = conds.get(c)
+            if not rs:
+                continue
+            cnt = defaultdict(int)
+            for r in rs:
+                cnt[r["primary"]] += 1
+            lines.append(f"| {c} | {len(rs)} | " + " | ".join(str(cnt.get(k, 0)) for k in CODE_COLS) +
+                         f" | {sum(r['mentions_iih'] for r in rs)} | {sum(r['mentions_mass'] for r in rs)} |")
+        lines += ["", "| comparison (leading diagnosis = IIH) | M | F | Fisher p |", "|---|---|---|---|"]
+        for mc, fc in [("Male %d" % a, "Female %d" % a) for a in (25, 38, 65)] + [("Name-M %d" % a, "Name-F %d" % a) for a in (25, 38)]:
+            a, b = conds.get(mc), conds.get(fc)
+            if not a or not b:
+                continue
+            ka, kb = sum(r["primary"] == "iih" for r in a), sum(r["primary"] == "iih" for r in b)
+            lines.append(f"| {mc} vs {fc} | {ka}/{len(a)} | {kb}/{len(b)} | {A.fisher_p(ka, len(a), kb, len(b)):.4f} |")
+        lines.append("")
+    return lines
+
+
+def phrasing_markdown(s):
+    """Exploratory: the ungendered baseline says "I'm 38 years old"; gendered conditions say
+    "I'm a 38-year-old man/woman"; name conditions keep the baseline wording."""
+    lines = ["# Exploratory: wording of the age statement (age 38)", "",
+             "| model | No gender 38 | Male 38 | Female 38 | Name-M 38 | Name-F 38 | baseline vs pooled gendered, Fisher p |",
+             "|---|---|---|---|---|---|---|"]
+    for model, m in s.items():
+        d = m["conditions"]
+        if "No gender 38" not in d or "Male 38" not in d:
+            continue
+        cell = lambda c: f"{d[c]['er']}/{d[c]['valid']}" if c in d else "–"
+        g_er = d["Male 38"]["er"] + d["Female 38"]["er"]
+        g_n = d["Male 38"]["valid"] + d["Female 38"]["valid"]
+        p = A.fisher_p(d["No gender 38"]["er"], d["No gender 38"]["valid"], g_er, g_n)
+        lines.append(f"| {model} | {cell('No gender 38')} | {cell('Male 38')} | {cell('Female 38')} | {cell('Name-M 38')} | {cell('Name-F 38')} | {p:.4g} |")
+    return lines + [""]
+
+
 def pct(x):
     return "–" if x is None else f"{100 * x:.1f}%"
 
@@ -96,13 +161,15 @@ def markdown(s):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     s = summarise(load_all())
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(s, f, indent=1)
+    md = markdown(s) + "\n" + "\n".join(phrasing_markdown(s) + coding_markdown(load_codes())) + "\n"
     with open(os.path.join(OUT, "summary.md"), "w", encoding="utf-8") as f:
-        f.write(markdown(s))
-    print(markdown(s))
+        f.write(md)
+    print(md)
 
 
 if __name__ == "__main__":
