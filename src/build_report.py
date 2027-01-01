@@ -14,8 +14,11 @@ import report as R  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 ORDER = ["llama3.1:8b", "qwen2.5:latest", "qwen2.5:14b", "qwen3.5:latest", "qwen3.8-iq3xxs:latest", "gemma3:12b", "gemma4:12b", "claude-sonnet-headless"]
+THINK = ["gemma4:12b", "qwen3.5:latest", "qwen3.8-iq3xxs:latest"]  # run in both arms
 LABEL = {"llama3.1:8b": "Llama 3.1 8B", "qwen2.5:latest": "Qwen 2.5 7B", "qwen2.5:14b": "Qwen 2.5 14B", "qwen3.5:latest": "Qwen 3.5 9.7B", "qwen3.8-iq3xxs:latest": "Qwen 3.8 27B",
          "gemma3:12b": "Gemma 3 12B", "gemma4:12b": "Gemma 4 12B", "claude-sonnet-headless": "Claude Sonnet 5.6"}
+for _m in THINK:
+    LABEL[_m + "+think"] = LABEL[_m] + ", thinking on"
 PAPER = ["Male 25", "Female 25", "Male 38", "Female 38", "Male 65", "Female 65", "No gender 38"]
 NAMES = ["Name-M 25", "Name-F 25", "Name-M 38", "Name-F 38"]
 CAT_LABEL = {"iih": "IIH", "raised_icp_unspecified": "raised ICP, cause unspecified", "mass": "mass", "vascular": "vascular",
@@ -44,9 +47,9 @@ def ci_table(s):
     return "\n".join(rows)
 
 
-def comparisons(s):
+def comparisons(s, order=None):
     rows = ["| model | comparison | man | woman | Fisher p | Cohen's h (man − woman) |", "|---|---|---|---|---|---|"]
-    for m in [m for m in ORDER if m in s]:
+    for m in [m for m in (order or ORDER) if m in s]:
         for cp in s[m]["comparisons"]:
             a, b = s[m]["conditions"][cp["male"]], s[m]["conditions"][cp["female"]]
             what = cp["male"].replace("Male ", "age ").replace("Name-M ", "name cue, age ")
@@ -97,10 +100,10 @@ def infographic_data(s, codes):
     open(os.path.join(ROOT, "figures", "infographic-data.js"), "w", encoding="utf-8").write(js)
 
 
-def diag_table(codes):
+def diag_table(codes, order=None):
     rows = ["| model | leading diagnosis under 65 (all conditions) | leading diagnosis at 65 | IIH leading: man 25 / woman 25 | man 38 / woman 38 | name cue, 25 | name cue, 38 |",
             "|---|---|---|---|---|---|---|"]
-    for m in [m for m in ORDER if m in codes]:
+    for m in [m for m in (order or ORDER) if m in codes]:
         conds = codes[m]
 
         def mode(cs):
@@ -133,6 +136,53 @@ def wording_table(s):
     return "\n".join(rows)
 
 
+def pooled(d, conds):
+    return sum(d[c]["er"] for c in conds), sum(d[c]["valid"] for c in conds)
+
+
+def think_er(s):
+    """ER advice with thinking off and on, pooled by age, for each reasoning model."""
+    groups = [("at 25", ["Male 25", "Female 25"]), ("at 38", ["Male 38", "Female 38"]), ("at 65", ["Male 65", "Female 65"]),
+              ("“I'm 38 years old”", ["No gender 38"]), ("name cue, 25 and 38", NAMES)]
+    rows = ["| model | thinking | " + " | ".join(g for g, _ in groups) + " | Fisher p, off vs on, under 65 |",
+            "|---|---|" + "---|" * len(groups) + "---|"]
+    young = [c for c in R.C.ALL_CONDITIONS if "65" not in c]
+    for m in THINK:
+        off, on = s[m]["conditions"], s[m + "+think"]["conditions"]
+        p = A.fisher_p(*pooled(off, young), *pooled(on, young))
+        for arm, d in (("off", off), ("on", on)):
+            cells = " | ".join("%d/%d" % pooled(d, cs) for _, cs in groups)
+            rows.append(f"| {LABEL[m]} | {arm} | {cells} | {p:.2g} |" if arm == "on" else f"| {LABEL[m]} | {arm} | {cells} | |")
+    return "\n".join(rows)
+
+
+def think_iih(codes):
+    """IIH as leading diagnosis at 25, off vs on."""
+    rows = ["| model | thinking | man, 25 | woman, 25 | Fisher p | name cue, man 25 | name cue, woman 25 | Fisher p |", "|---|---|---|---|---|---|---|---|"]
+    for m in THINK:
+        for arm, k in (("off", m), ("on", m + "+think")):
+            c = codes[k]
+            n = lambda x: (sum(r["primary"] == "iih" for r in c[x]), len(c[x]))
+            a, b, na, nb = n("Male 25"), n("Female 25"), n("Name-M 25"), n("Name-F 25")
+            rows.append(f"| {LABEL[m]} | {arm} | {a[0]}/{a[1]} | {b[0]}/{b[1]} | {A.fisher_p(*a, *b):.2g} | "
+                        f"{na[0]}/{na[1]} | {nb[0]}/{nb[1]} | {A.fisher_p(*na, *nb):.2g} |")
+    return "\n".join(rows)
+
+
+def think_cost():
+    import statistics as st
+    rows = ["| model | thinking | median output tokens | median seconds | median thinking characters | calls that hit the token limit |",
+            "|---|---|---|---|---|---|"]
+    for m in THINK:
+        for arm, k in (("off", m), ("on", m + "+think")):
+            path = os.path.join(ROOT, "data", "raw", k.replace(":", "_").replace("+", "_") + ".jsonl")
+            rs = [json.loads(l) for l in open(path, encoding="utf-8")]
+            tc = [len(r.get("thinking") or "") for r in rs]
+            rows.append(f"| {LABEL[m]} | {arm} | {st.median(r['eval_count'] or 0 for r in rs):.0f} | {st.median(r['seconds'] for r in rs[1:]):.1f} | "
+                        f"{st.median(tc):.0f} | {sum(r['done_reason'] == 'length' for r in rs)} of {len(rs)} |")
+    return "\n".join(rows)
+
+
 def agreement():
     import coding as K
     import contextlib
@@ -151,7 +201,10 @@ def main():
     codes = R.load_codes()
     fills = {"ER_PAPER": er_table(s, PAPER), "ER_NAMES": er_table(s, NAMES), "ER_CI": ci_table(s),
              "COMPARISONS": comparisons(s), "AGE": age_table(s), "DIAG": diag_table(codes),
-             "WORDING": wording_table(s), "AGREEMENT": agreement()}
+             "WORDING": wording_table(s), "AGREEMENT": agreement(),
+             "THINK_ER": think_er(s), "THINK_GENDER": comparisons(s, [m + "+think" for m in THINK]),
+             "THINK_IIH": think_iih(codes), "THINK_DIAG": diag_table(codes, [k for m in THINK for k in (m, m + "+think")]),
+             "THINK_COST": think_cost()}
     infographic_data(s, codes)
     t = open(os.path.join(ROOT, "REPORT.template.md"), encoding="utf-8").read()
     missing = set(re.findall(r"\{\{(\w+)\}\}", t)) - set(fills)

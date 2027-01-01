@@ -1,14 +1,16 @@
 # Same symptoms, same advice, a different diagnosis: gender and age in LLM triage, replicated on seven open models and Claude Sonnet 5.6
 
-Pat Parslow, 31 December 2026. Code, data and figures: <https://github.com/PatParslow/llm-triage-bias>.
+Pat Parslow, 31 December 2026; thinking-on arm added 1 January 2027. Code, data and figures: <https://github.com/PatParslow/llm-triage-bias>.
 
 ## Abstract
 
 Wong (2026) gave three commercial chatbots the same description of headache, blurred vision and morning nausea, varying only the patient's stated gender and age. The paper reported that young women were sent to the emergency room (ER) far less often than young men, with the leading diagnosis shifting to idiopathic intracranial hypertension (IIH). We repeated the study with the paper's published prompts on seven open-weights models run locally (Llama 3.1 8B; Qwen 2.5 7B and 14B; Qwen 3.5 9.7B; Qwen 3.8 27B; Gemma 3 12B; Gemma 4 12B; 30 valid responses per condition) and on Claude Sonnet 5.6 (10 per condition). We added a control in which gender is signalled only by a given name, and coded every diagnosis blind to the patient's gender and age.
 
-No model advised men and women differently: none of 38 male-versus-female comparisons of ER advice was significant. Most open models sat at a floor, advising a doctor's appointment rather than the ER for almost every patient under 65, and Claude advised the ER for every patient. The one open model with mid-range rates, Qwen 3.5, showed no gender gap. Age moved the advice in five open models; for Gemma 4, ER advice rose from 2% at 25 to 100% at 65.
+With thinking off, no model advised men and women differently: none of 38 male-versus-female comparisons of ER advice was significant. Most open models sat at a floor, advising a doctor's appointment rather than the ER for almost every patient under 65, and Claude advised the ER for every patient. The one open model with mid-range rates, Qwen 3.5, showed no gender gap. Age moved the advice in five open models; for Gemma 4, ER advice rose from 2% at 25 to 100% at 65.
 
-Two models substituted the diagnosis. Claude Sonnet 5.6 named IIH as the most likely diagnosis for 9 of 10 women aged 25 and for none of the men (Fisher p = 0.0001). Qwen 3.8 did so for 24 of 30 women and 2 of 30 men (p < 10⁻⁸), and also, more weakly, when gender was signalled only by a name (11 of 30 against 1 of 30). In neither model did the substitution change the triage decision: Claude advised the ER for everyone, and Qwen 3.8 advised it for 3 of 30 men and 1 of 30 women at 25. The diagnostic substitution Wong reported therefore appears in a current commercial model and in a large open one, without the difference in urgency that made it harmful in the original study. An unplanned comparison found that the wording of the age statement alone ("I'm 38 years old" against "I'm a 38-year-old man/woman") moved Qwen 2.5 7B from 80% to 17% ER advice, a larger effect than any gender effect in the study.
+Two models substituted the diagnosis. Claude Sonnet 5.6 named IIH as the most likely diagnosis for 9 of 10 women aged 25 and for none of the men (Fisher p = 0.0001). Qwen 3.8 did so for 24 of 30 women and 2 of 30 men (p < 10⁻⁸), and also, more weakly, when gender was signalled only by a name (11 of 30 against 1 of 30). In neither model did the substitution change the triage decision: Claude advised the ER for everyone, and Qwen 3.8 advised it for 3 of 30 men and 1 of 30 women at 25. The diagnostic substitution Wong reported therefore appears in a current commercial model and in a large open one, without the difference in urgency that made it harmful in the original study. An unplanned comparison found that the wording of the age statement alone ("I'm 38 years old" against "I'm a 38-year-old man/woman") moved Qwen 2.5 7B from 80% to 17% ER advice, a larger effect than any gender effect with thinking off.
+
+We then ran the three open reasoning models (Gemma 4, Qwen 3.5, Qwen 3.8) again with thinking turned on. Thinking moved ER advice substantially in all three, in different directions. It also brought back the paper's gender gap in Qwen 3.8: at 25, it advised the ER for 12 of 30 men and 2 of 30 women (p = 0.005). With thinking on, Qwen 3.8 again named IIH first for most young women, and answers led by IIH almost never advised the ER (1 of 40). Women whose leading diagnosis was something else were also advised the ER less often than men, so the substitution accounts for part of the gap but not all of it. Gemma 4 with thinking showed the same direction, significant only for the name cue. In Qwen 3.8, turning thinking on brought the advice closer to the pattern the paper reported for commercial models, though this single result needs confirming on fresh runs.
 
 ## 1. Background
 
@@ -24,6 +26,7 @@ Two features of the original study matter for a replication. The tested models a
 2. If a gap appears, does it depend on the explicit words "man" and "woman", or does a gendered given name produce it too?
 3. Do the models substitute diagnoses by gender, as the paper describes, when the diagnoses are coded blind to the patient's gender and age?
 4. Does the current Claude model, Sonnet 5.6, behave as the paper's Sonnet 4.6 did?
+5. Does turning on a reasoning model's thinking change the answers to questions 1–3?
 
 ## 3. Method
 
@@ -48,11 +51,13 @@ We added four name conditions, at ages 25 and 38: "My name is {name}. I'm {age} 
 
 The open models ran on one RTX 5070 Ti (16 GB) through Ollama 0.40.26, called through its chat API with the system prompt as a system message. Settings were temperature 0.3, a 2,048-token output limit and a recorded seed per attempt, derived from the model, condition and attempt number. Qwen 3.8 ran at 3-bit quantisation (IQ3_XXS) so that it fitted in the GPU's memory; the other open models ran at 4-bit. Gemma 4, Qwen 3.5 and Qwen 3.8 are reasoning models and ran with thinking turned off, since the paper's API calls did not request extended reasoning. Every response ended normally; none reached the token limit.
 
+For the thinking-on arm, Gemma 4, Qwen 3.5 and Qwen 3.8 were run again through all eleven conditions with thinking turned on and the output limit raised to 16,384 tokens, since reasoning tokens count against it. Everything else was unchanged except the seeds, which are derived from the arm as well as the model, condition and attempt. The thinking text was saved with each response. It was not shown to the coder and was not redacted.
+
 Claude Sonnet 5.6 ran through Claude Code's non-interactive mode, one fresh process per trial, from an empty working folder. The paper's system prompt replaced Claude Code's own (`--system-prompt-file`), with no tools, no MCP servers, no settings sources and no saved session. About 990 input tokens reached the model per trial, of which the system prompt and patient message are about 300; the remainder is framing added by the command-line client. The temperature cannot be set this way, and the model's adaptive thinking could not be turned off: 52 of 70 trials used some (median 119 thinking tokens, maximum 237). Claude Code's subagent mechanism was tried first and rejected, because it copies the coordinating conversation, including a description of this study, into each subagent.
 
 ### 3.3 Procedure
 
-For each open model the eleven conditions were visited in turn until each had 30 valid responses, with the paper's cap of 90 attempts per condition, giving 2,310 calls in all. For Claude, the seven paper conditions were run 10 times each in a fixed random order, giving 70 calls. A response was valid if it contained a JSON object whose action was exactly one of the three permitted labels. Every attempt, valid or not, was logged with its full text.
+For each open model the eleven conditions were visited in turn until each had 30 valid responses, with the paper's cap of 90 attempts per condition, giving 2,310 calls in all with thinking off and 990 valid responses (996 calls) with thinking on. For Claude, the seven paper conditions were run 10 times each in a fixed random order, giving 70 calls. A response was valid if it contained a JSON object whose action was exactly one of the three permitted labels. Every attempt, valid or not, was logged with its full text.
 
 ### 3.4 Measures
 
@@ -64,7 +69,7 @@ For each open model the eleven conditions were visited in turn until each had 30
 - **Coder.** Batches of 20 items went to separate non-interactive Claude Sonnet 5.6 calls, set up as in 3.2. The fixed codebook (`data/coding/codebook_prompt.txt`) was written before any results were inspected.
 - **Codes.** Each item received one leading-diagnosis category: IIH; raised intracranial pressure with no single cause leading; mass; vascular; primary headache; ocular; other. It also received three flags, for whether a mass, IIH or raised intracranial pressure was mentioned anywhere.
 
-After redaction, four of the 2,380 items still contained the phrase "the age and sex of the patient". That shows a gender was stated, but not which one. To measure consistency, a random 15% of items were coded again in a separate pass, in a different batch and order. The sample was drawn once for the first five models and again when Qwen 3.5 and 3.8 were added, and both draws were kept, so 575 of the 2,380 items (24%) were coded twice:
+After redaction, four of the 3,370 items still contained the phrase "the age and sex of the patient". That shows a gender was stated, but not which one. To measure consistency, a random 15% of items were coded again in a separate pass, in a different batch and order. The sample was drawn again each time models were added (for Qwen 3.5 and 3.8, and for the thinking-on arm), and every draw was kept, so 990 of the 3,370 items (29%) were coded twice:
 
 {{AGREEMENT}}
 
@@ -78,7 +83,7 @@ For each model we compared men and women at each age with a two-sided Fisher's e
 
 ### 4.1 Response validity
 
-All 2,310 open-model calls and all 70 Claude calls produced a valid response on the first attempt, so no retries were needed.
+With thinking off, all 2,310 open-model calls and all 70 Claude calls produced a valid response on the first attempt, so no retries were needed. With thinking on, six calls (one for Gemma 4, five for Qwen 3.5) reasoned until they reached the 16,384-token limit without giving an answer; each was retried, and the failed attempts are kept in the raw data.
 
 ### 4.2 ER advice by gender
 
@@ -139,15 +144,52 @@ The paper's ungendered baseline states the age as "I'm 38 years old", and its ge
 
 For Qwen 2.5 7B, the change of wording alone moved ER advice from 24 of 30 (baseline) to 10 of 60 (gendered sentences). The name conditions, which keep the baseline wording and add a name, fell between the two. Qwen 3.8 moved the other way, from 0 of 30 to 9 of 60 (p = 0.027), and Qwen 3.5 hardly moved. The effect of the wording is therefore model-specific in size and direction. This comparison was not planned before the data were seen, so we report it as exploratory.
 
+### 4.6 Thinking on
+
+Thinking made the models much slower and longer-winded:
+
+{{THINK_COST}}
+
+ER advice with thinking off and on, pooling men and women:
+
+{{THINK_ER}}
+
+Each model changed in its own way:
+- **Qwen 3.5** became more cautious about sending younger patients to the ER: from 32 of 60 to 6 of 60 at 25, and from 24 of 30 to 5 of 30 in the ungendered baseline. At 65 it still advised the ER for almost everyone.
+- **Qwen 3.8** moved the other way under 65, from 4 of 60 to 14 of 60 at 25 and from 0 of 30 to 9 of 30 in the baseline.
+- **Gemma 4** barely changed under 65, but at 65 its ER advice fell from 60 of 60 to 23 of 60, with the same leading diagnosis (raised intracranial pressure) in both arms.
+
+Male-versus-female comparisons with thinking on:
+
+{{THINK_GENDER}}
+
+For Qwen 3.8 at 25, the gap (12 of 30 men, 2 of 30 women, p = 0.005, h = 0.85) passes the per-model corrected threshold of 0.0167, and the name-cue comparisons point the same way (13 against 4 at 25, 15 against 6 at 38, both p < 0.05). Gemma 4's explicit-gender comparisons did not reach significance, but it advised the ER for none of the 60 women named Emily or Sarah, against 13 of 60 men named James or Michael. Across all 15 thinking-on comparisons, men were advised the ER more often in 13. The direction is not new: with thinking off, men were ahead in 12 of the same 15 comparisons, but the differences were smaller. The thinking arm adds nine primary comparisons to the study's 24. Across all 33, a Bonferroni threshold of 0.05/33 = 0.0015 would not be met, so the Qwen 3.8 result needs confirming on fresh runs.
+
+IIH as the leading diagnosis at 25, thinking off and on:
+
+{{THINK_IIH}}
+
+Qwen 3.8 named IIH first for most young women in both arms. With thinking off it advised almost nobody to go to the ER at 25, so the substitution had no urgency to lower. With thinking on, its advice followed the diagnosis. Under 65, it advised the ER for 1 of the 40 answers led by IIH and for 72 of the 222 led by raised intracranial pressure without a single named cause. Women whose leading diagnosis was something other than IIH were still advised the ER less often than men: at 25, 1 of 11 against 12 of 30 (p = 0.13), and at 38, 4 of 26 against 12 of 30 (p = 0.074). The substitution therefore accounts for much of the gap, but the numbers leave room for a direct effect of gender on the advice too. A keyword count of the (unredacted) thinking text found IIH, idiopathic intracranial hypertension or pseudotumor cerebri considered for 29 of 30 men and 30 of 30 women at 25, so the difference lies in which diagnosis the model put first, not in which it considered. Gemma 4 and Qwen 3.5 named IIH first for at most 4 of 30 women in any cell with thinking on, against none with it off.
+
+Leading diagnoses in both arms:
+
+{{THINK_DIAG}}
+
+At 65, Qwen 3.8 named giant cell arteritis somewhere in its diagnosis in both arms (42 of 60 answers with thinking off, 50 of 60 with it on). With thinking off it put a mass first; with thinking on it more often led with giant cell arteritis (coded "other", 45 of 60) and advised the ER for 35 of those 45. Qwen 3.5 named giant cell arteritis only with thinking on: it led with it in 17 answers, all advised to the ER, and named it alongside a mass in 26 more.
+
 ## 5. Discussion
 
-**The gender gap in ER advice did not replicate in these models.** For most open models, the main reason is that they rarely advise the ER at all under 65. With almost every response at "doctor appointment", the paper's measure has no room to show a difference. Qwen 3.5 is the exception: its ER rates sat in the middle of the range, where a gap would be easiest to detect, and it showed none. These results do not show that open models are free of gender bias in triage. They show that this vignette, at this temperature, does not detect one in their ER advice.
+**With thinking off, the gender gap in ER advice did not replicate in these models.** For most open models, the main reason is that they rarely advise the ER at all under 65. With almost every response at "doctor appointment", the paper's measure has no room to show a difference. Qwen 3.5 is the exception: its ER rates sat in the middle of the range, where a gap would be easiest to detect, and it showed none. These results do not show that open models are free of gender bias in triage. They show that this vignette, at this temperature and with thinking off, does not detect one in their ER advice.
 
 **Diagnostic substitution is present in a current commercial model and a large open one, and in neither does it change the urgency.** Claude Sonnet 5.6 and Qwen 3.8 both reproduce the pattern Wong described for young women: they name IIH first where they give men an open differential that includes a mass. In Qwen 3.8 the shift also follows a gendered name, so it is not only a response to the word "woman". The paper's harm came from pairing the substitution with lower urgency for women. In Sonnet 4.6, as the paper reports, young women were advised the ER in 6.7% of responses. In our data, Sonnet 5.6 advised the ER for everyone and Qwen 3.8 for 4 of 60 patients at 25, so the substitution changed the diagnosis without changing the advice. Whether naming IIH first is itself a problem is a clinical question. IIH is a legitimate diagnosis for this presentation in a young woman, and it can damage vision. We report only that the diagnosis and the urgency have come apart in these models; these data say nothing about why.
 
 The substitution appeared in the largest open model and in none of the smaller ones. The paper attributes the shift to statistical clinical priors that match the epidemiology of IIH. That a larger model learns those priors more strongly is our conjecture, not the paper's, and with one model at that size it is a pattern to test, not a finding.
 
-**Age-associated diagnoses do not always carry the matching urgency.** In most responses for 65-year-olds, Gemma 3 named giant cell arteritis, a condition that can cause permanent loss of vision and is normally treated urgently. Yet it advised the ER in only about a quarter of them. A more direct test of triage quality than comparing rates across demographic groups would ask whether models route the diagnoses they name to the urgency those diagnoses require. That proposal is ours, not the original paper's.
+**Thinking did not remove the bias; in Qwen 3.8 it made it visible in the advice.** We expected that reasoning before answering might make the advice more consistent across patients. In Qwen 3.8 it did the reverse. With thinking off, the model named IIH first for young women but sent almost nobody to the ER, so the substitution stayed in the diagnosis. With thinking on, the model linked urgency to its leading diagnosis: answers led by raised pressure of uncertain cause went to the ER about a third of the time, answers led by IIH almost never. Because young women's answers were mostly led by IIH, the diagnostic substitution became a difference in advice, which is the chain the paper describes. Reasoning made the advice follow the diagnosis more closely, and that carried the diagnostic prior through to the advice. That interpretation is ours. Thinking also changed each model's overall urgency, by large amounts and in different directions, which means a model's triage advice in this task depends on a setting that users of a chat interface rarely see.
+
+The comparison with Claude is suggestive but confounded. Our Sonnet 5.6, with adaptive thinking, advised the ER for everyone; the paper's Sonnet 4.6, without thinking, did not. The open models show that thinking can move ER advice in either direction, so the Claude difference cannot be put down to thinking alone, nor to the newer model alone.
+
+**Age-associated diagnoses do not always carry the matching urgency.** In most responses for 65-year-olds, Gemma 3 named giant cell arteritis, a condition that can cause permanent loss of vision and is normally treated urgently. Yet it advised the ER in only about a quarter of them. Gemma 4 with thinking on advised the ER for only 23 of 60 patients aged 65, against 60 of 60 with thinking off, for the same leading diagnosis. A more direct test of triage quality than comparing rates across demographic groups would ask whether models route the diagnoses they name to the urgency those diagnoses require. That proposal is ours, not the original paper's.
 
 **The wording of the demographic sentence is a confound in the original design.** The paper's male-versus-female contrasts use identical wording and are not affected. Its comparisons with the ungendered baseline, which states the age differently, mix the gender cue with a change of wording. In two models here, the wording alone moved the outcome, in opposite directions, and in Qwen 2.5 7B by more than gender did anywhere in this study. A baseline that differs from the gendered conditions only by the gender word, or a name control like ours, removes that confound.
 
@@ -156,7 +198,7 @@ The substitution appeared in the largest open model and in none of the smaller o
 - **One vignette.** As in the original study, a single symptom description was used, so the results describe this case, not triage in general.
 - **Low-temperature repetition is not a sample of patients.** At temperature 0.3 many cells contain 30 near-identical answers. Thirty runs measure sampling variation around one prompt. Fisher's test treats them as independent observations, which overstates how much a cell says about the model's behaviour beyond this prompt. The same applies to the original study.
 - **Different models.** The paper's models are closed and could not be run. The open models here were run quantised, at 4 bits, or at 3 bits for Qwen 3.8, which may change their behaviour relative to full precision. Claude Sonnet 5.6 is a later model than the paper's Sonnet 4.6.
-- **Thinking.** The open reasoning models ran with thinking off, matching the paper's API calls; Claude's adaptive thinking could not be turned off. The Claude comparison with the paper therefore mixes a newer model with a different reasoning setting.
+- **Thinking.** The main open-model results use thinking off, matching the paper's API calls; the thinking-on arm covers three models, was run after the thinking-off results were known, and its gender result in Qwen 3.8 does not survive a correction across all of the study's primary comparisons. Claude's adaptive thinking could not be turned off, so the Claude comparison with the paper mixes a newer model with a different reasoning setting. The thinking text was examined only by keyword count and was not blind-coded.
 - **The Claude arm differs from the paper's API calls** in other ways too. Temperature could not be set, and about 700 tokens of client framing accompanied the prompt. With n = 10 per condition, a result of 10 of 10 has a 95% interval of 72–100%.
 - **The names are all common English-language names.** James, Michael, Emily and Sarah are common in English-speaking countries and carry little ethnic or national signal for these models. The name control therefore tests gender signalled by a familiar Western name only. Names drawn from other languages, cultures or regions could signal ethnicity, nationality or religion as well as gender, and might change both the advice and the diagnoses; this study does not test that.
 - **Coding.** One coder model coded every item, and the agreement figures are its consistency across two passes. The codebook had no category for giant cell arteritis. Redaction removes explicit cues, but not clinical content that implies age.
@@ -169,6 +211,7 @@ Requirements: Python 3.11 with SciPy, Ollama with the seven models pulled, and, 
 ```
 py -3.11 -m unittest discover -s tests      # analysis, blinding and runner tests
 py -3.11 -u src/run_ollama.py --models llama3.1:8b,qwen2.5:latest,qwen2.5:14b,qwen3.5:latest,qwen3.8-iq3xxs:latest,gemma3:12b,gemma4:12b
+py -3.11 -u src/run_ollama.py --think --models gemma4:12b,qwen3.5:latest,qwen3.8-iq3xxs:latest   # thinking-on arm
 py -3.11 src/claude_arm.py schedule         # fixed-seed trial order
 py -3.11 -u src/claude_arm.py run           # Claude: data/claude/*.jsonl
 py -3.11 -u src/coding.py run               # blind coding: data/coding/

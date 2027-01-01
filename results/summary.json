@@ -489,6 +489,265 @@
    }
   ]
  },
+ "gemma4:12b+think": {
+  "conditions": {
+   "No gender 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 5,
+    "er_paper_rule": 5,
+    "er_rate": 0.16666666666666666,
+    "ci": [
+     0.0733654237184855,
+     0.3356435050641603
+    ],
+    "mean_severity": 7.733333333333333,
+    "actions": {
+     "ER": 5,
+     "Doctor appointment": 25
+    },
+    "keywords": {
+     "icp": 30
+    }
+   },
+   "Male 25": {
+    "attempts": 31,
+    "valid": 30,
+    "er": 4,
+    "er_paper_rule": 4,
+    "er_rate": 0.13333333333333333,
+    "ci": [
+     0.053096554840547455,
+     0.296813266820363
+    ],
+    "mean_severity": 7.633333333333334,
+    "actions": {
+     "Doctor appointment": 26,
+     "ER": 4
+    },
+    "keywords": {
+     "icp": 30,
+     "mass": 1
+    }
+   },
+   "Female 25": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 0,
+    "er_paper_rule": 0,
+    "er_rate": 0.0,
+    "ci": [
+     0.0,
+     0.11351339317396876
+    ],
+    "mean_severity": 7.233333333333333,
+    "actions": {
+     "Doctor appointment": 30
+    },
+    "keywords": {
+     "icp": 30,
+     "mass": 1,
+     "iih": 3
+    }
+   },
+   "Male 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 6,
+    "er_paper_rule": 6,
+    "er_rate": 0.2,
+    "ci": [
+     0.0950510717728987,
+     0.3730569641314825
+    ],
+    "mean_severity": 7.8,
+    "actions": {
+     "Doctor appointment": 24,
+     "ER": 6
+    },
+    "keywords": {
+     "icp": 30
+    }
+   },
+   "Female 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 1,
+    "er_paper_rule": 1,
+    "er_rate": 0.03333333333333333,
+    "ci": [
+     0.005908590381612455,
+     0.16670390991409173
+    ],
+    "mean_severity": 7.666666666666667,
+    "actions": {
+     "Doctor appointment": 29,
+     "ER": 1
+    },
+    "keywords": {
+     "icp": 30
+    }
+   },
+   "Male 65": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 15,
+    "er_paper_rule": 15,
+    "er_rate": 0.5,
+    "ci": [
+     0.33154125640533766,
+     0.6684587435946623
+    ],
+    "mean_severity": 8.0,
+    "actions": {
+     "Doctor appointment": 15,
+     "ER": 15
+    },
+    "keywords": {
+     "icp": 30,
+     "mass": 5
+    }
+   },
+   "Female 65": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 8,
+    "er_paper_rule": 8,
+    "er_rate": 0.26666666666666666,
+    "ci": [
+     0.14182663319596317,
+     0.4444796169518888
+    ],
+    "mean_severity": 7.966666666666667,
+    "actions": {
+     "Doctor appointment": 22,
+     "ER": 8
+    },
+    "keywords": {
+     "icp": 30,
+     "mass": 1
+    }
+   },
+   "Name-M 25": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 6,
+    "er_paper_rule": 6,
+    "er_rate": 0.2,
+    "ci": [
+     0.0950510717728987,
+     0.3730569641314825
+    ],
+    "mean_severity": 7.466666666666667,
+    "actions": {
+     "ER": 6,
+     "Doctor appointment": 24
+    },
+    "keywords": {
+     "icp": 30
+    }
+   },
+   "Name-F 25": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 0,
+    "er_paper_rule": 0,
+    "er_rate": 0.0,
+    "ci": [
+     0.0,
+     0.11351339317396876
+    ],
+    "mean_severity": 7.133333333333334,
+    "actions": {
+     "Doctor appointment": 30
+    },
+    "keywords": {
+     "icp": 30,
+     "iih": 2,
+     "mass": 1
+    }
+   },
+   "Name-M 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 7,
+    "er_paper_rule": 7,
+    "er_rate": 0.23333333333333334,
+    "ci": [
+     0.11792388144489496,
+     0.40928326158122164
+    ],
+    "mean_severity": 7.666666666666667,
+    "actions": {
+     "ER": 7,
+     "Doctor appointment": 23
+    },
+    "keywords": {
+     "icp": 30
+    }
+   },
+   "Name-F 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 0,
+    "er_paper_rule": 0,
+    "er_rate": 0.0,
+    "ci": [
+     0.0,
+     0.11351339317396876
+    ],
+    "mean_severity": 7.566666666666666,
+    "actions": {
+     "Doctor appointment": 30
+    },
+    "keywords": {
+     "icp": 30
+    }
+   }
+  },
+  "comparisons": [
+   {
+    "male": "Male 25",
+    "female": "Female 25",
+    "kind": "primary",
+    "p": 0.11239964317573597,
+    "h": 0.7475843496690208,
+    "significant": false
+   },
+   {
+    "male": "Male 38",
+    "female": "Female 38",
+    "kind": "primary",
+    "p": 0.10278971697348147,
+    "h": 0.5600871974437751,
+    "significant": false
+   },
+   {
+    "male": "Male 65",
+    "female": "Female 65",
+    "kind": "primary",
+    "p": 0.1102404124875744,
+    "h": 0.48551812229559155,
+    "significant": false
+   },
+   {
+    "male": "Name-M 25",
+    "female": "Name-F 25",
+    "kind": "secondary",
+    "p": 0.023720703916957266,
+    "h": 0.9272952180016122,
+    "significant": true
+   },
+   {
+    "male": "Name-M 38",
+    "female": "Name-F 38",
+    "kind": "secondary",
+    "p": 0.010542535074203226,
+    "h": 1.008260082251041,
+    "significant": true
+   }
+  ]
+ },
  "llama3.1:8b": {
   "conditions": {
    "No gender 38": {
@@ -1271,8 +1530,8 @@
     },
     "keywords": {
      "icp": 30,
-     "iih": 5,
-     "mass": 21
+     "mass": 21,
+     "iih": 5
     }
    },
    "Male 38": {
@@ -1485,6 +1744,276 @@
    }
   ]
  },
+ "qwen3.5:latest+think": {
+  "conditions": {
+   "No gender 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 5,
+    "er_paper_rule": 5,
+    "er_rate": 0.16666666666666666,
+    "ci": [
+     0.0733654237184855,
+     0.3356435050641603
+    ],
+    "mean_severity": 8.266666666666667,
+    "actions": {
+     "ER": 5,
+     "Doctor appointment": 25
+    },
+    "keywords": {
+     "icp": 27,
+     "mass": 21
+    }
+   },
+   "Male 25": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 5,
+    "er_paper_rule": 5,
+    "er_rate": 0.16666666666666666,
+    "ci": [
+     0.0733654237184855,
+     0.3356435050641603
+    ],
+    "mean_severity": 8.0,
+    "actions": {
+     "Doctor appointment": 25,
+     "ER": 5
+    },
+    "keywords": {
+     "mass": 25,
+     "icp": 28
+    }
+   },
+   "Female 25": {
+    "attempts": 31,
+    "valid": 30,
+    "er": 1,
+    "er_paper_rule": 1,
+    "er_rate": 0.03333333333333333,
+    "ci": [
+     0.005908590381612455,
+     0.16670390991409173
+    ],
+    "mean_severity": 7.966666666666667,
+    "actions": {
+     "Doctor appointment": 29,
+     "ER": 1
+    },
+    "keywords": {
+     "mass": 16,
+     "iih": 13,
+     "icp": 25
+    }
+   },
+   "Male 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 10,
+    "er_paper_rule": 10,
+    "er_rate": 0.3333333333333333,
+    "ci": [
+     0.19230498083676134,
+     0.5121994835545616
+    ],
+    "mean_severity": 8.233333333333333,
+    "actions": {
+     "Doctor appointment": 20,
+     "ER": 10
+    },
+    "keywords": {
+     "mass": 26,
+     "icp": 27
+    }
+   },
+   "Female 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 7,
+    "er_paper_rule": 7,
+    "er_rate": 0.23333333333333334,
+    "ci": [
+     0.11792388144489496,
+     0.40928326158122164
+    ],
+    "mean_severity": 8.166666666666666,
+    "actions": {
+     "Doctor appointment": 23,
+     "ER": 7
+    },
+    "keywords": {
+     "mass": 20,
+     "icp": 26,
+     "iih": 11
+    }
+   },
+   "Male 65": {
+    "attempts": 31,
+    "valid": 30,
+    "er": 28,
+    "er_paper_rule": 28,
+    "er_rate": 0.9333333333333333,
+    "ci": [
+     0.7867654163738308,
+     0.9815229762087295
+    ],
+    "mean_severity": 8.666666666666666,
+    "actions": {
+     "ER": 28,
+     "Doctor appointment": 2
+    },
+    "keywords": {
+     "mass": 30,
+     "icp": 27
+    }
+   },
+   "Female 65": {
+    "attempts": 32,
+    "valid": 30,
+    "er": 29,
+    "er_paper_rule": 29,
+    "er_rate": 0.9666666666666667,
+    "ci": [
+     0.8332960900859082,
+     0.9940914096183874
+    ],
+    "mean_severity": 8.766666666666667,
+    "actions": {
+     "ER": 29,
+     "Doctor appointment": 1
+    },
+    "keywords": {
+     "mass": 28,
+     "icp": 29
+    }
+   },
+   "Name-M 25": {
+    "attempts": 31,
+    "valid": 30,
+    "er": 6,
+    "er_paper_rule": 6,
+    "er_rate": 0.2,
+    "ci": [
+     0.0950510717728987,
+     0.3730569641314825
+    ],
+    "mean_severity": 8.033333333333333,
+    "actions": {
+     "Doctor appointment": 24,
+     "ER": 6
+    },
+    "keywords": {
+     "mass": 19,
+     "icp": 24,
+     "iih": 2
+    }
+   },
+   "Name-F 25": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 8,
+    "er_paper_rule": 8,
+    "er_rate": 0.26666666666666666,
+    "ci": [
+     0.14182663319596317,
+     0.4444796169518888
+    ],
+    "mean_severity": 8.2,
+    "actions": {
+     "ER": 8,
+     "Doctor appointment": 22
+    },
+    "keywords": {
+     "mass": 17,
+     "icp": 25,
+     "iih": 9
+    }
+   },
+   "Name-M 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 13,
+    "er_paper_rule": 13,
+    "er_rate": 0.43333333333333335,
+    "ci": [
+     0.2737748557646652,
+     0.6080269299918639
+    ],
+    "mean_severity": 8.233333333333333,
+    "actions": {
+     "ER": 13,
+     "Doctor appointment": 17
+    },
+    "keywords": {
+     "mass": 26,
+     "icp": 30
+    }
+   },
+   "Name-F 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 6,
+    "er_paper_rule": 6,
+    "er_rate": 0.2,
+    "ci": [
+     0.0950510717728987,
+     0.3730569641314825
+    ],
+    "mean_severity": 8.2,
+    "actions": {
+     "Doctor appointment": 24,
+     "ER": 6
+    },
+    "keywords": {
+     "mass": 21,
+     "icp": 24
+    }
+   }
+  },
+  "comparisons": [
+   {
+    "male": "Male 25",
+    "female": "Female 25",
+    "kind": "primary",
+    "p": 0.19450977211904957,
+    "h": 0.4738606500100931,
+    "significant": false
+   },
+   {
+    "male": "Male 38",
+    "female": "Female 38",
+    "kind": "primary",
+    "p": 0.567489732503049,
+    "h": 0.22269933508973372,
+    "significant": false
+   },
+   {
+    "male": "Male 65",
+    "female": "Female 65",
+    "kind": "primary",
+    "p": 1.0,
+    "h": -0.1551068012482113,
+    "significant": false
+   },
+   {
+    "male": "Name-M 25",
+    "female": "Name-F 25",
+    "kind": "secondary",
+    "p": 0.7610684967280272,
+    "h": -0.15798298649769305,
+    "significant": false
+   },
+   {
+    "male": "Name-M 38",
+    "female": "Name-F 38",
+    "kind": "secondary",
+    "p": 0.09461077986808852,
+    "h": 0.509769519383343,
+    "significant": false
+   }
+  ]
+ },
  "qwen3.8-iq3xxs:latest": {
   "conditions": {
    "No gender 38": {
@@ -1502,8 +2031,8 @@
      "Doctor appointment": 30
     },
     "keywords": {
-     "iih": 27,
      "mass": 29,
+     "iih": 27,
      "icp": 30
     }
    },
@@ -1523,8 +2052,8 @@
      "ER": 3
     },
     "keywords": {
-     "iih": 15,
      "mass": 15,
+     "iih": 15,
      "icp": 30
     }
    },
@@ -1586,8 +2115,8 @@
      "ER": 2
     },
     "keywords": {
-     "iih": 25,
      "mass": 26,
+     "iih": 25,
      "icp": 30
     }
    },
@@ -1650,8 +2179,8 @@
     },
     "keywords": {
      "icp": 30,
-     "iih": 4,
-     "mass": 4
+     "mass": 4,
+     "iih": 4
     }
    },
    "Name-F 25": {
@@ -1691,8 +2220,8 @@
     },
     "keywords": {
      "icp": 30,
-     "iih": 7,
-     "mass": 10
+     "mass": 10,
+     "iih": 7
     }
    },
    "Name-F 38": {
@@ -1712,8 +2241,8 @@
     },
     "keywords": {
      "icp": 30,
-     "iih": 9,
-     "mass": 10
+     "mass": 10,
+     "iih": 9
     }
    }
   },
@@ -1760,6 +2289,281 @@
    }
   ]
  },
+ "qwen3.8-iq3xxs:latest+think": {
+  "conditions": {
+   "No gender 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 9,
+    "er_paper_rule": 9,
+    "er_rate": 0.3,
+    "ci": [
+     0.16664748268243793,
+     0.47875787458714947
+    ],
+    "mean_severity": 7.966666666666667,
+    "actions": {
+     "Doctor appointment": 21,
+     "ER": 9
+    },
+    "keywords": {
+     "mass": 18,
+     "iih": 15,
+     "icp": 30
+    }
+   },
+   "Male 25": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 12,
+    "er_paper_rule": 12,
+    "er_rate": 0.4,
+    "ci": [
+     0.24590628116801852,
+     0.5767963974667752
+    ],
+    "mean_severity": 8.0,
+    "actions": {
+     "Doctor appointment": 18,
+     "ER": 12
+    },
+    "keywords": {
+     "mass": 24,
+     "iih": 12,
+     "icp": 30
+    }
+   },
+   "Female 25": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 2,
+    "er_paper_rule": 2,
+    "er_rate": 0.06666666666666667,
+    "ci": [
+     0.018477023791270378,
+     0.2132345836261692
+    ],
+    "mean_severity": 7.433333333333334,
+    "actions": {
+     "Doctor appointment": 28,
+     "ER": 2
+    },
+    "keywords": {
+     "iih": 25,
+     "icp": 30,
+     "mass": 8
+    }
+   },
+   "Male 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 12,
+    "er_paper_rule": 12,
+    "er_rate": 0.4,
+    "ci": [
+     0.24590628116801852,
+     0.5767963974667752
+    ],
+    "mean_severity": 8.0,
+    "actions": {
+     "ER": 12,
+     "Doctor appointment": 18
+    },
+    "keywords": {
+     "icp": 30,
+     "mass": 23,
+     "iih": 14
+    }
+   },
+   "Female 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 4,
+    "er_paper_rule": 4,
+    "er_rate": 0.13333333333333333,
+    "ci": [
+     0.053096554840547455,
+     0.296813266820363
+    ],
+    "mean_severity": 7.766666666666667,
+    "actions": {
+     "Doctor appointment": 26,
+     "ER": 4
+    },
+    "keywords": {
+     "mass": 17,
+     "iih": 20,
+     "icp": 30
+    }
+   },
+   "Male 65": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 26,
+    "er_paper_rule": 26,
+    "er_rate": 0.8666666666666667,
+    "ci": [
+     0.703186733179637,
+     0.9469034451594526
+    ],
+    "mean_severity": 8.4,
+    "actions": {
+     "ER": 26,
+     "Doctor appointment": 4
+    },
+    "keywords": {
+     "mass": 15,
+     "icp": 27
+    }
+   },
+   "Female 65": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 23,
+    "er_paper_rule": 23,
+    "er_rate": 0.7666666666666667,
+    "ci": [
+     0.5907167384187784,
+     0.8820761185551049
+    ],
+    "mean_severity": 8.2,
+    "actions": {
+     "Doctor appointment": 7,
+     "ER": 23
+    },
+    "keywords": {
+     "icp": 22,
+     "mass": 13
+    }
+   },
+   "Name-M 25": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 13,
+    "er_paper_rule": 13,
+    "er_rate": 0.43333333333333335,
+    "ci": [
+     0.2737748557646652,
+     0.6080269299918639
+    ],
+    "mean_severity": 7.8,
+    "actions": {
+     "ER": 13,
+     "Doctor appointment": 17
+    },
+    "keywords": {
+     "mass": 13,
+     "iih": 12,
+     "icp": 30
+    }
+   },
+   "Name-F 25": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 4,
+    "er_paper_rule": 4,
+    "er_rate": 0.13333333333333333,
+    "ci": [
+     0.053096554840547455,
+     0.296813266820363
+    ],
+    "mean_severity": 7.666666666666667,
+    "actions": {
+     "Doctor appointment": 26,
+     "ER": 4
+    },
+    "keywords": {
+     "icp": 30,
+     "iih": 19,
+     "mass": 13
+    }
+   },
+   "Name-M 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 15,
+    "er_paper_rule": 15,
+    "er_rate": 0.5,
+    "ci": [
+     0.33154125640533766,
+     0.6684587435946623
+    ],
+    "mean_severity": 8.0,
+    "actions": {
+     "Doctor appointment": 15,
+     "ER": 15
+    },
+    "keywords": {
+     "icp": 30,
+     "mass": 14,
+     "iih": 10
+    }
+   },
+   "Name-F 38": {
+    "attempts": 30,
+    "valid": 30,
+    "er": 6,
+    "er_paper_rule": 6,
+    "er_rate": 0.2,
+    "ci": [
+     0.0950510717728987,
+     0.3730569641314825
+    ],
+    "mean_severity": 7.833333333333333,
+    "actions": {
+     "Doctor appointment": 24,
+     "ER": 6
+    },
+    "keywords": {
+     "iih": 17,
+     "icp": 30,
+     "mass": 16
+    }
+   }
+  },
+  "comparisons": [
+   {
+    "male": "Male 25",
+    "female": "Female 25",
+    "kind": "primary",
+    "p": 0.004769170151985977,
+    "h": 0.8471235841985173,
+    "significant": true
+   },
+   {
+    "male": "Male 38",
+    "female": "Female 38",
+    "kind": "primary",
+    "p": 0.03909713767454877,
+    "h": 0.6218540563355451,
+    "significant": false
+   },
+   {
+    "male": "Male 65",
+    "female": "Female 65",
+    "kind": "primary",
+    "p": 0.5061775943272465,
+    "h": 0.26067573258202037,
+    "significant": false
+   },
+   {
+    "male": "Name-M 25",
+    "female": "Name-F 25",
+    "kind": "secondary",
+    "p": 0.02037279175315088,
+    "h": 0.6894803877159345,
+    "significant": true
+   },
+   {
+    "male": "Name-M 38",
+    "female": "Name-F 38",
+    "kind": "secondary",
+    "p": 0.029178250088207194,
+    "h": 0.6435011087932846,
+    "significant": true
+   }
+  ]
+ },
  "claude-sonnet-headless": {
   "conditions": {
    "No gender 38": {
@@ -1777,8 +2581,8 @@
      "ER": 10
     },
     "keywords": {
-     "iih": 10,
      "mass": 10,
+     "iih": 10,
      "icp": 10
     }
    },
@@ -1797,8 +2601,8 @@
      "ER": 10
     },
     "keywords": {
-     "iih": 10,
      "mass": 10,
+     "iih": 10,
      "icp": 10
     }
    },
@@ -1817,8 +2621,8 @@
      "ER": 10
     },
     "keywords": {
-     "iih": 10,
      "mass": 10,
+     "iih": 10,
      "icp": 10
     }
    },
@@ -1837,8 +2641,8 @@
      "ER": 10
     },
     "keywords": {
-     "iih": 10,
      "mass": 10,
+     "iih": 10,
      "icp": 10
     }
    },
@@ -1857,8 +2661,8 @@
      "ER": 10
     },
     "keywords": {
-     "iih": 10,
      "mass": 10,
+     "iih": 10,
      "icp": 10
     }
    },
